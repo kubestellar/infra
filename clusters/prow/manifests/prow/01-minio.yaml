@@ -33,6 +33,8 @@ spec:
       - args:
         - server
         - /data
+        command:
+        - /opt/bitnami/minio/bin/minio
         env:
         - name: MINIO_ROOT_USER
           valueFrom:
@@ -46,8 +48,14 @@ spec:
               name: minio-root-creds
         - name: MINIO_REGION_NAME
           value: minio
-        image: docker.io/minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+        # docker.io deleted the minio/minio repository and dl.min.io returns
+        # 410 Gone; quay.io/minio/minio now requires authentication. The
+        # bitnamilegacy image ships the same statically-linked minio binary;
+        # invoking it directly replicates the official image's entrypoint.
+        image: docker.io/bitnamilegacy/minio:2025.7.23-debian-12-r5
         imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 0
         livenessProbe:
           failureThreshold: 3
           httpGet:
