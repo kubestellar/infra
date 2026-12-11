@@ -8,6 +8,11 @@ triggers:
       - kubestellar  # Org-wide: applies to all repos in the kubestellar org
       - hivecommons  # Org-wide: applies to all repos in the hivecommons org
     only_org_members: true
+    # GitHub Apps whose PRs are trusted without /ok-to-test. Entries are app
+    # logins without the "[bot]" suffix. This is scoped to the org's own hive
+    # App only, so first-time human contributors still require /ok-to-test.
+    trusted_apps:
+      - hivecommons-hive
 
 approve:
   - repos:
