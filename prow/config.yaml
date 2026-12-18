@@ -122,6 +122,24 @@ tide:
   # (hivecommons/hive#20585 was squashed that way). Only PRs that carry the
   # label change method; every other PR keeps its repo or org default.
   merge_label: tide/merge-method-merge
+  # The advisory mutation workflow (hivecommons/hive
+  # .github/workflows/mutation-advisory.yml) is advisory only, but Tide's
+  # default policy counts every context on the head, so a run cancelled by a
+  # later event records "Job mutation has not succeeded" and blocks the merge
+  # (hivecommons/hive#24242). The workflow therefore queues per head instead
+  # of cancelling, and every superseded head runs the mutation job to the end
+  # (~10.8 runner-minutes per head). Make the context optional so cancelled
+  # runs stop blocking merges; the workflow can then cancel superseded heads
+  # (hivecommons/hive#24960). The check-run context is the job name
+  # ("mutation"); the workflow name is listed too, belt and braces.
+  context_options:
+    orgs:
+      hivecommons:
+        repos:
+          hive:
+            optional-contexts:
+              - mutation
+              - Mutation (advisory)
   queries:
     # Org-wide query with DCO requirement
     - orgs:
