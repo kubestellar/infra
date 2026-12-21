@@ -132,9 +132,24 @@ tide:
   # runs stop blocking merges; the workflow can then cancel superseded heads
   # (hivecommons/hive#24960). The check-run context is the job name
   # ("mutation"); the workflow name is listed too, belt and braces.
+  #
+  # Declare it at org scope, not per repo. Both advisory mutation workflows
+  # name the check after the matrix entry, so the context set is open-ended
+  # ("mutation (src/cli.ts)", "mutation (src/subscriber.ts:1-306)", ...) and a
+  # literal optional-contexts list can never cover it. Enumerating repos is
+  # what broke hivecommons/pluk: it was never added when only `hive` was
+  # listed, so Tide applied its "every context is required" default and
+  # reported "Not mergeable. Job mutation (src/cli.ts) has not succeeded." on
+  # every PR while all three required `test (...)` contexts were green. A
+  # single-file shard there legitimately runs ~40-60 minutes, which held
+  # merges for over an hour. One org-scope regex covers every hivecommons repo,
+  # including ones added later.
   context_options:
     orgs:
       hivecommons:
+        optional-regex-contexts:
+          - "^mutation( \\(.+\\))?$" # job context: "mutation" or "mutation (<matrix entry>)"
+          - "^Mutation \\(advisory\\)$" # workflow context
         repos:
           hive:
             optional-contexts:
