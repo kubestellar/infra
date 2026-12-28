@@ -171,6 +171,12 @@ tide:
         - do-not-merge/invalid-owners-file
         - do-not-merge/work-in-progress
         - needs-rebase
+        # A pull request the hive will land in a merge train: the hive tests
+        # it together with the others that are ready, on a temporary branch,
+        # and merges exactly what was tested. Tide merging it alone moves the
+        # base and voids that train (hivecommons/hive#27720). The hive puts
+        # the label on and takes it off; no other repository uses it.
+        - lands-with-merge-train
 
 branch-protection:
   orgs:
